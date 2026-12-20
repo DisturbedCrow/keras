@@ -212,13 +212,17 @@ class Hashing(Layer):
     def compute_output_shape(self, input_shape):
         if self.output_mode == "int":
             return tuple(input_shape)
-        # `one_hot` adds a `num_bins` axis, unless the last axis is statically
-        # 1, in which case it replaces that axis. `multi_hot` and `count`
+        # `one_hot` adds a `num_bins` axis, unless the input has rank greater
+        # than 1 and the last axis is statically 1. `multi_hot` and `count`
         # encode the last (sample) axis into a `num_bins`-sized axis.
         if (
             self.output_mode == "one_hot"
             and input_shape
-            and (not isinstance(input_shape[-1], int) or input_shape[-1] != 1)
+            and (
+                len(input_shape) == 1
+                or not isinstance(input_shape[-1], int)
+                or input_shape[-1] != 1
+            )
         ):
             return tuple(input_shape) + (self.num_bins,)
         if len(input_shape) == 0:

@@ -297,6 +297,8 @@ class HashingTest(testing.TestCase):
 
     def test_one_hot_output_preserves_singleton_axes(self):
         layer = layers.Hashing(num_bins=5, output_mode="one_hot")
+        self.assertEqual(layer.compute_output_shape((1,)), (1, 5))
+        self.assertEqual(layer(np.zeros((1,), dtype="int64")).shape, (1, 5))
         encoded = layer(np.zeros((2, 1, 1), dtype="int64"))
         self.assertEqual(encoded.shape, (2, 1, 5))
 
